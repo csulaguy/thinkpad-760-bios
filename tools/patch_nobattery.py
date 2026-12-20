@@ -24,6 +24,8 @@ three checks in turn: power management (3D8:01EC), AC adapter (3D8:028A, "This p
 battery (3D8:031C -> 412C on the 760, SMAPI 2100h/2101h: no pack -> "requires a charged battery", low ->
 "battery needs to be charged"). Only the battery check is skipped, the AC check stays:
   06E7: jz 075A (74 71)  ->  jmp 075A (EB 71)    (the jz taken when the flag at DS:1B37 is clear)
+The 760 XGA package's flasher (09/1999) has the same three checks; its battery block is 4 bytes shorter, so the
+same flag test is followed by jz 6D: patched to jmp 6D.
 The file is EXEPACK-packed; the site sits in a literal run, so the bytes are patched in place.
 The patch checks its context first.
 """
@@ -36,6 +38,9 @@ GROUPS = {  # flasher: [(context before, old bytes, new bytes)]
     ],
     '760 SVGA': [
         (bytes.fromhex('803e371b00'), bytes.fromhex('7471'), bytes.fromhex('eb71')),   # 06E2: skip the battery check
+    ],
+    '760 XGA': [
+        (bytes.fromhex('803e371b00'), bytes.fromhex('746d'), bytes.fromhex('eb6d')),   # same check, 4 bytes shorter block
     ],
 }
 

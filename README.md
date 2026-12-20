@@ -29,7 +29,7 @@ The 760's BIOS can't boot from a CD; IBM never added El Torito. [cdboot/](cdboot
 Torito support, first as a boot diskette and later in the flash with an F2 key on the summary screen. It handles both
 boot types that period CDs use: no emulation (Windows NT 4, Windows 2000, Linux) and diskette emulation (Windows 98).
 It passes its tests in QEMU, including a full Linux boot through ISOLINUX, but hasn't been tried on a real 760 yet.
-## SVGA only, so far
+## SVGA tested, XGA built
 
 **All the work so far is on the SVGA 760 (IBM's SVGA BIOS diskette, file `$001D000.FL1`, SMAPI system ID 11h).**
 The test machine is a 760EL SVGA with a Pentium 120.
@@ -38,13 +38,16 @@ The XGA 760 models are a separate BIOS, not just a different setting:
 
 - **A different BIOS file and diskette.** IBM ships the XGA BIOS (`$0022000.fl1`, system ID 21h) on its own update
   diskette. IBM's flasher picks the file by the SMAPI system ID, so an SVGA image never goes onto an XGA machine.
-- **Different code inside.** Easy-Setup (flash 00000) and the POST error bank (40000) are the same in all three of
-  IBM's 760 files. The runtime F000 bank (50000), the video BIOS (60000), the boot logo blob (20000) and the top bank
-  (70000) all differ on the XGA. The POST hooks in tpsetup are at fixed addresses in the runtime bank, so they have to be
-  found again for the XGA file.
-- **A different flasher.** The XGA diskette's `UPDTFLSH.EXE` is different code. The no-battery patch doesn't find its
-  site there, and `patch_nobattery.py` refuses to touch it.
-- **No XGA machine to test on.**
+- **Different code inside, but the same code shifted.** Easy-Setup (flash 00000) and the POST error bank (40000) are the
+  same in all three of IBM's 760 files. The runtime F000 bank (50000), the video BIOS (60000), the boot logo blob (20000)
+  and the top bank (70000) differ on the XGA. The runtime bank turns out to be the SVGA's code moved down by 10h: every
+  POST hook site is there, 10h lower (Easy-Setup path 62F8 instead of 6308). `fl760.py` now finds the sites itself and
+  checks each one, and points tpsetup's jump to IBM's Easy-Setup at the XGA address. IBM's padding where the hooks go
+  is 80 bytes on the XGA instead of 192, so the XGA hooks leave out one redundant step (tpsetup clears its start-up
+  marker itself) and take 73 bytes.
+- **A different flasher, same battery check.** The XGA diskette's `UPDTFLSH.EXE` is a newer build, but the battery
+  check has the same structure (its code block is 4 bytes shorter). `patch_nobattery.py` knows both; the AC check stays.
+- **No XGA machine to test on yet.** The XGA build exists but hasn't been flashed, so it isn't in `releases/`.
 
 The SVGA diskette also carries `$001E000.FL1` (system ID 18h, nearly identical to 11h: it differs in the video BIOS and
 a few bytes). Our builds and diskettes are for ID 11h only until an ID 18h machine turns up.
@@ -55,14 +58,14 @@ a few bytes). Our builds and diskettes are for ID 11h only until an ID 18h machi
 |---|---|---|
 | Unpack/repack flash image, region checksums | done | done (same format) |
 | BIOS dump from a boot floppy (tpsetup DUMP) | **done on the machine**, matches IBM's file | not started |
-| tpsetup in ROM (F1) with boot summary screen and countdown | **flashed and working** (12/01/99 build) | not started |
-| Easy-Setup without animation delays | **flashed and working** | patch matches (same blob), not built |
-| Flashing without a battery pack (AC only) | **flashed and working** | no (different flasher) |
-| Writable Advanced Setup, two-column menu (tpsetup 1.31) | **flashed and working** (12/04/99) | not started |
+| tpsetup in ROM (F1) with boot summary screen and countdown | **flashed and working** (12/01/99 build) | built (12/04/99), not flashed |
+| Easy-Setup without animation delays | **flashed and working** | built (same blob as the SVGA), not flashed |
+| Flashing without a battery pack (AC only) | **flashed and working** | patched (same check), not tried |
+| Writable Advanced Setup, two-column menu (tpsetup 1.31) | **flashed and working** (12/04/99) | built, not flashed; CMOS map assumed the same as the SVGA's |
 | CMOS map | **mapped with PS2 4.15a on the machine** ([docs/760.md](docs/760.md)) | not started |
-| Parallel port in Advanced Setup (CMOS 22h, encoding confirmed with PS2 on the machine) | **flashed and working** (12/04/99) | not started |
+| Parallel port in Advanced Setup (CMOS 22h, encoding confirmed with PS2 on the machine) | **flashed and working** (12/04/99) | built, not flashed |
 | PS2 on the flash diskette (TPSHELL, logs to `A:\PS2LOG.TXT`) | **working on the machine** | not started |
-| CD-ROM boot (El Torito) | planned: IBM's 760 BIOS has none | planned |
+| CD-ROM boot (El Torito) | boot diskette QEMU-tested ([cdboot/](cdboot/)); flash version planned | same diskette works; flash version planned |
 
 ## What's here
 
@@ -71,7 +74,7 @@ a few bytes). Our builds and diskettes are for ID 11h only until an ID 18h machi
 | `tools/fl760.py` | builds the modified 760 BIOS: tpsetup as a second lh5 stream behind Easy-Setup, POST hooks in IBM's padding, date, checksums |
 | `tools/fl1.py`, `tools/lh5.py` | unpack/repack IBM's 512 KB flash image format, and the lh5 coder IBM's decoder reads |
 | `tools/patch_fastsetup.py` | removes Easy-Setup's animation delays |
-| `tools/patch_nobattery.py` | removes the battery check from IBM's flasher (755C/355/360 and 760 SVGA; the AC check stays) |
+| `tools/patch_nobattery.py` | removes the battery check from IBM's flasher (755C/355/360, 760 SVGA and 760 XGA; the AC check stays) |
 | `tpshell/` | TPSHELL (a tiny shell that runs PS2 and logs its output plus a CMOS dump to A:) and TPRAM (RAM disk) |
 | `docs/760.md` | the reverse-engineering notes: image layout, launcher, POST hooks, flasher checks, CMOS map |
 
