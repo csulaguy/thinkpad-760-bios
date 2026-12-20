@@ -22,6 +22,13 @@ Write it to a 1.44 MB floppy with RawWrite for Windows (or `dd`), check the SHA-
 file: on any other 760 the flasher finds nothing to flash. IBM's part numbers, copyright strings and model bytes are never changed, because some
 software checks them. The only change to IBM's own BIOS data is the BIOS date, which IBM's flasher requires.
 
+
+## CD-ROM boot (in progress)
+
+The 760's BIOS can't boot from a CD; IBM never added El Torito. [cdboot/](cdboot/) is our ATAPI CD-ROM driver plus El
+Torito support, first as a boot diskette and later in the flash with an F2 key on the summary screen. It handles both
+boot types that period CDs use: no emulation (Windows NT 4, Windows 2000, Linux) and diskette emulation (Windows 98).
+It passes its tests in QEMU, including a full Linux boot through ISOLINUX, but hasn't been tried on a real 760 yet.
 ## SVGA only, so far
 
 **All the work so far is on the SVGA 760 (IBM's SVGA BIOS diskette, file `$001D000.FL1`, SMAPI system ID 11h).**
