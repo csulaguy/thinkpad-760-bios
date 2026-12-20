@@ -50,6 +50,8 @@ S_PATCHES = [   # 760E/ED/EL (blob A of $001D000/$001E000/$0022000, identical in
     (0x0A9C, "pause after every icon action: 0.5 s"),
     (0x3465, "start-up device icon sequence, every frame (one routine, 345B): 0.7 s each"),
     (0x3432, "start-up device icon sequence, end: 0.7 s"),
+    (0xD12A, "start-up icon list (D103: up to 21 icons drawn one by one): 0.5 s after each"),
+    (0xD719, "pause after an item's action (D6E6): 1 s"),
 ]
 DELAY_SIG = bytes.fromhex('60b93200e807004875f761c3')
 DELAY_SIG_760 = bytes.fromhex('60b93200e805004875f761c3')   # same routine, its inner call 2 bytes shorter
