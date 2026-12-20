@@ -39,9 +39,9 @@ a few bytes). Our builds and diskettes are for ID 11h only until an ID 18h machi
 | tpsetup in ROM (F1) with boot summary screen and countdown | **flashed and working** (12/01/99 build) | not started |
 | Easy-Setup without animation delays | **flashed and working** | patch matches (same blob), not built |
 | Flashing without a battery pack (AC only) | **flashed and working** | no (different flasher) |
-| Writable Advanced Setup, two-column menu (tpsetup 1.31) | built (12/02/99) | not started |
+| Writable Advanced Setup, two-column menu (tpsetup 1.31) | built (12/03/99), waiting for a flash | not started |
 | CMOS map | **mapped with PS2 4.15a on the machine** ([docs/760.md](docs/760.md)) | not started |
-| Parallel port in Advanced Setup (CMOS 22h) | built, waiting for a flash | not started |
+| Parallel port in Advanced Setup (CMOS 22h, encoding confirmed with PS2 on the machine) | built (12/03/99), waiting for a flash | not started |
 | PS2 on the flash diskette (TPSHELL, logs to `A:\PS2LOG.TXT`) | **working on the machine** | not started |
 | CD-ROM boot (El Torito) | planned: IBM's 760 BIOS has none | planned |
 
